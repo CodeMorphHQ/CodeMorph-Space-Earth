@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Space Station Cinematic Earth</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+background:black;
+}
+
+canvas{
+display:block;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/loaders/GLTFLoader.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+
+
+<script>
+
+
+let scene = new THREE.Scene();
+
+
+scene.fog = new THREE.FogExp2(
+0x000000,
+0.0002
+);
+
+
+
+
+// CAMERA
+
+let camera =
+new THREE.PerspectiveCamera(
+45,
+innerWidth/innerHeight,
+0.1,
+8000
+);
+
+
+camera.position.set(
+0,
+8,
+35
+);
+
+
+
+
+
+
+// RENDERER
+
+let renderer =
+new THREE.WebGLRenderer({
+antialias:true
+});
+
+
+renderer.setSize(
+innerWidth,
+innerHeight
+);
+
+
+renderer.setPixelRatio(
+Math.min(devicePixelRatio,2)
+);
+
+
+renderer.outputEncoding =
+THREE.sRGBEncoding;
+
+
+renderer.toneMapping =
+THREE.ACESFilmicToneMapping;
+
+
+renderer.toneMappingExposure=1.1;
+
+
+document.body.appendChild(
+renderer.domElement
+);
+
+
+
+
+
+
+
+
+// CONTROL
+
+
+let controls =
+new THREE.OrbitControls(
+camera,
+renderer.domElement
+);
+
+
+controls.enableDamping=true;
+
+controls.dampingFactor=0.05;
+
+controls.minDistance=10;
+
+controls.maxDistance=200;
+
+controls.rotateSpeed=0.35;
+
+
+
+
+
+
+
+
+// LIGHT
+
+
+let sun =
+new THREE.DirectionalLight(
+0xffffff,
+1.6
+);
+
+
+sun.position.set(
+40,
+20,
+20
+);
+
+
+scene.add(sun);
+
+
+
+scene.add(
+new THREE.AmbientLight(
+0x334455,
+0.12
+)
+);
+
+
+
+
+
+
+
+
+
+// STARS
+
+
+let starGeo =
+new THREE.BufferGeometry();
+
+
+let starPos=[];
+
+
+for(let i=0;i<45000;i++){
+
+
+starPos.push(
+
+(Math.random()-0.5)*3000,
+
+(Math.random()-0.5)*3000,
+
+(Math.random()-0.5)*3000
+
+);
+
+}
+
+
+
+starGeo.setAttribute(
+"position",
+new THREE.Float32BufferAttribute(
+starPos,
+3
+)
+);
+
+
+
+let starMat =
+new THREE.PointsMaterial({
+
+color:0xffffff,
+
+size:0.06
+
+});
+
+
+let stars =
+new THREE.Points(
+starGeo,
+starMat
+);
+
+
+scene.add(stars);
+
+
+
+
+
+
+
+
+
+
+// EARTH GROUP
+
+
+let earthGroup =
+new THREE.Group();
+
+
+scene.add(
+earthGroup
+);
+
+
+earthGroup.position.set(
+-45,
+-10,
+-120
+);
+
+
+
+
+
+let loader =
+new THREE.TextureLoader();
+
+
+
+
+
+
+// EARTH
+
+
+let earth =
+new THREE.Mesh(
+
+new THREE.SphereGeometry(
+28,
+256,
+256
+),
+
+new THREE.MeshStandardMaterial({
+
+roughness:1,
+
+metalness:0
+
+})
+
+);
+
+
+
+earthGroup.add(
+earth
+);
+
+
+
+loader.load(
+
+"https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg",
+
+texture=>{
+
+
+texture.encoding =
+THREE.sRGBEncoding;
+
+
+earth.material.map =
+texture;
+
+
+earth.material.needsUpdate=true;
+
+
+}
+
+);
+
+
+
+
+
+
+
+
+// CLOUDS
+
+
+let cloudMaterial =
+new THREE.MeshBasicMaterial({
+
+transparent:true,
+
+opacity:0.3,
+
+depthWrite:false
+
+});
+
+
+
+let clouds =
+new THREE.Mesh(
+
+new THREE.SphereGeometry(
+28.35,
+256,
+256
+),
+
+cloudMaterial
+
+);
+
+
+
+earthGroup.add(
+clouds
+);
+
+
+
+loader.load(
+
+"https://threejs.org/examples/textures/planets/earth_clouds_1024.png",
+
+texture=>{
+
+
+cloudMaterial.map =
+texture;
+
+
+cloudMaterial.needsUpdate=true;
+
+
+}
+
+);
+
+
+
+
+
+
+
+
+
+
+// ATMOSPHERE
+
+
+let atmosphere =
+new THREE.Mesh(
+
+new THREE.SphereGeometry(
+29,
+128,
+128
+),
+
+new THREE.MeshBasicMaterial({
+
+color:0x2288ff,
+
+transparent:true,
+
+opacity:0.07,
+
+side:THREE.BackSide
+
+})
+
+);
+
+
+
+earthGroup.add(
+atmosphere
+);
+
+
+
+
+
+
+
+
+
+
+
+// MOON
+
+
+let moon =
+new THREE.Mesh(
+
+new THREE.SphereGeometry(
+7,
+128,
+128
+),
+
+new THREE.MeshStandardMaterial({
+
+roughness:1
+
+})
+
+);
+
+
+
+moon.position.set(
+70,
+15,
+-170
+);
+
+
+
+scene.add(moon);
+
+
+
+loader.load(
+
+"https://threejs.org/examples/textures/planets/moon_1024.jpg",
+
+texture=>{
+
+texture.encoding =
+THREE.sRGBEncoding;
+
+
+moon.material.map =
+texture;
+
+}
+
+);
+
+
+
+
+
+
+// STATION
+
+
+let station;
+
+
+let gltfLoader =
+new THREE.GLTFLoader();
+
+
+
+gltfLoader.load(
+
+"models/station.glb",
+
+gltf=>{
+
+
+station =
+gltf.scene;
+
+
+station.scale.set(
+3,
+3,
+3
+);
+
+
+
+scene.add(
+station
+);
+
+
+
+}
+
+);
+
+
+
+
+
+
+
+
+
+// ANIMATION
+
+
+function animate(){
+
+requestAnimationFrame(
+animate
+);
+
+
+
+controls.update();
+
+
+
+earth.rotation.y +=0.00025;
+
+
+clouds.rotation.y +=0.0005;
+
+
+moon.rotation.y +=0.0002;
+
+
+stars.rotation.y +=0.00002;
+
+
+
+if(station){
+
+station.rotation.y +=0.001;
+
+}
+
+
+
+renderer.render(
+scene,
+camera
+);
+
+
+}
+
+
+
+animate();
+
+
+
+
+
+
+
+window.addEventListener(
+"resize",
+()=>{
+
+
+camera.aspect =
+innerWidth/innerHeight;
+
+
+camera.updateProjectionMatrix();
+
+
+renderer.setSize(
+innerWidth,
+innerHeight
+);
+
+
+});
+
+
+</script>
+
+
+</body>
+</html>
